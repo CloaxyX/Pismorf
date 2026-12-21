@@ -1,0 +1,26 @@
+name: Pismorf
+on:
+  push:
+    paths: ['Pismorf-Android.zip', '.github/workflows/build.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -oq Pismorf-Android.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleDebug
+        working-directory: src
+      - run: mv src/app/build/outputs/apk/debug/app-debug.apk Pismorf.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pismorf
+          path: Pismorf.apk

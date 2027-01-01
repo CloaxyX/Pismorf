@@ -4,4 +4,4 @@ Pismorf is an open-source email client for Android with a Material 3 design. It 
 
 Pismorf — почтовый клиент для Android в стиле Material 3.
 
-[Privacy Policy](privacy.md)
+[Privacy Policy](Privacy.md)

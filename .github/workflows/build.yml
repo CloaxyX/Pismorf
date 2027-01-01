@@ -1,7 +1,7 @@
 name: Pismorf
 on:
   push:
-    paths: ['Pismorf-Android.zip', '.github/workflows/build.yml']
+    paths: ['Pismorf-Android.zip', 'pismorf-key.p12', '.github/workflows/build.yml']
   workflow_dispatch:
 
 jobs:
@@ -19,18 +19,15 @@ jobs:
           gradle-version: '8.9'
       - name: Проверка ключа
         run: |
-          [ -n "$KEY" ] || { echo "KEYSTORE_BASE64 пуст"; exit 1; }
           P=$(printf %s "$PASS" | tr -d ' \r\n')
           [ -n "$P" ] || { echo "KEY_PASSWORD пуст"; exit 1; }
           echo "::add-mask::$P"
-          printf %s "$KEY" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/key.p12"
-          keytool -list -keystore "$RUNNER_TEMP/key.p12" -storepass "$P" -alias pismorf
+          keytool -list -keystore pismorf-key.p12 -storepass "$P" -alias pismorf
           echo "KEY_PASSWORD=$P" >> "$GITHUB_ENV"
         env:
-          KEY: ${{ secrets.KEYSTORE_BASE64 }}
           PASS: ${{ secrets.KEY_PASSWORD }}
       - name: Сборка
-        run: KEYSTORE_FILE="$RUNNER_TEMP/key.p12" gradle assembleRelease
+        run: KEYSTORE_FILE="$GITHUB_WORKSPACE/pismorf-key.p12" gradle assembleRelease
         working-directory: src
       - run: mv src/app/build/outputs/apk/release/app-release.apk Pismorf.apk
       - uses: actions/upload-artifact@v4
